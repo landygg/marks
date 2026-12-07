@@ -11,10 +11,10 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "defuddle": "0.19.6"
+    "defuddle": "0.19.13"
   },
   "devDependencies": {
-    "@types/node": "24.19.2",
+    "@types/node": "24.19.4",
     "@typescript/native": "npm:typescript@^7.0.2",
     "jsdom": "31.0.1",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
