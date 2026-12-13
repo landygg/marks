@@ -5,7 +5,9 @@ use crate::download::Image;
 use crate::extract::{Page, PageMeta};
 use crate::msg::{BookmarkError, ErrorPart, Msg, MsgExt, failure_msg};
 use anyhow::Result;
-use rusqlite::{Connection, OptionalExtension, Params, Transaction, TransactionBehavior, params};
+use rusqlite::{
+    Connection, OpenFlags, OptionalExtension, Params, Transaction, TransactionBehavior, params,
+};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
@@ -358,6 +360,35 @@ impl Store {
         Self::start(conn, migrations, Some(path)).map_err(|e| with_path(e, path))
     }
 
+    /// Opens an existing database for reading: creates no file or folder and never migrates. SQLite
+    /// itself rejects any write; only its `-wal` and `-shm` may appear next to the database.
+    pub fn open_read_only(path: &Path) -> Result<Store> {
+        Self::open_read_only_with(path, MIGRATIONS)
+    }
+
+    /// `open_read_only` with another list of migrations, for tests.
+    fn open_read_only_with(path: &Path, migrations: &[(Compat, Migration)]) -> Result<Store> {
+        let not_ready = || Msg::DatabaseNotReady {
+            path: path.display().to_string(),
+        };
+        if !path.exists() {
+            return Err(not_ready().err());
+        }
+        let conn = Connection::open_with_flags(
+            path,
+            OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX,
+        )
+        .msg(Msg::OpenDatabase {
+            path: path.display().to_string(),
+        })?;
+        let version = check(&conn, migrations, TransactionBehavior::Deferred)
+            .map_err(|e| with_path(e, path))?;
+        if version < migrations.len() {
+            return Err(not_ready().err());
+        }
+        Ok(Store { conn })
+    }
+
     pub fn open_in_memory() -> Result<Store> {
         register_vec_extension();
         Self::init(Connection::open_in_memory()?)
@@ -380,7 +411,7 @@ impl Store {
     ) -> Result<Store> {
         // `chunks` relies on ON DELETE CASCADE; do not trust SQLite's default.
         conn.pragma_update(None, "foreign_keys", "ON")?;
-        let version = check(&conn, migrations)?;
+        let version = check(&conn, migrations, TransactionBehavior::Immediate)?;
         // The CLI and the app may open the database at the same time. Only once it is known to be
         // ours, since WAL changes the file header; in memory it stays `memory`.
         conn.pragma_update(None, "journal_mode", "wal")?;
@@ -1188,8 +1219,13 @@ fn read_state(conn: &Connection) -> Result<(usize, Option<usize>, bool)> {
 
 /// Refuses, without writing anything, a database this app cannot open. Returns its version.
 /// The errors carry no path: the connection does not know it (`with_path` adds it).
-fn check(conn: &Connection, migrations: &[(Compat, Migration)]) -> Result<usize> {
-    let tx = Transaction::new_unchecked(conn, TransactionBehavior::Immediate)?;
+/// `behavior`: a read-only connection cannot start an immediate transaction.
+fn check(
+    conn: &Connection,
+    migrations: &[(Compat, Migration)],
+    behavior: TransactionBehavior,
+) -> Result<usize> {
+    let tx = Transaction::new_unchecked(conn, behavior)?;
     let (version, min_reader, empty) = read_state(&tx)?;
     drop(tx);
     match verdict(version, min_reader, empty, migrations.len()) {
@@ -2085,6 +2121,7 @@ mod tests {
         );
         let before = std::fs::read(&path).unwrap();
         let err = Store::open(&path).err().unwrap();
+        let read_only = Store::open_read_only(&path).err().unwrap();
         assert_eq!(std::fs::read(&path).unwrap(), before, "the file changed");
         let conn = Connection::open(&path).unwrap();
         let (version, meta) = (user_version(&conn).unwrap(), has_table(&conn, "meta"));
@@ -2096,11 +2133,13 @@ mod tests {
                 path: path.display().to_string()
             })
         );
+        assert_eq!(failure_msg(&read_only), failure_msg(&err));
         assert_eq!((version, meta), (4, false));
 
         // Some other SQLite at version 0.
         conn_file(&path, "CREATE TABLE foo(x);");
         let err = Store::open(&path).err().unwrap();
+        let read_only = Store::open_read_only(&path).err().unwrap();
         let conn = Connection::open(&path).unwrap();
         let created = has_table(&conn, "bookmarks") || has_table(&conn, "meta");
         drop(conn);
@@ -2109,6 +2148,7 @@ mod tests {
             failure_msg(&err),
             Some(Msg::DatabaseUnknown { .. })
         ));
+        assert_eq!(failure_msg(&read_only), failure_msg(&err));
         assert!(!created);
     }
 
@@ -2119,6 +2159,7 @@ mod tests {
         std::fs::write(&path, "not a database\n".repeat(200)).unwrap();
         let before = std::fs::read(&path).unwrap();
         let err = Store::open(&path).err().unwrap();
+        let read_only = Store::open_read_only(&path).err().unwrap();
         let after = std::fs::read(&path).unwrap();
         let _ = std::fs::remove_file(&path);
         assert_eq!(
@@ -2127,7 +2168,89 @@ mod tests {
                 path: path.display().to_string()
             })
         );
+        assert_eq!(failure_msg(&read_only), failure_msg(&err));
         assert_eq!(after, before, "the file changed");
+    }
+
+    fn not_ready(path: &Path) -> Msg {
+        Msg::DatabaseNotReady {
+            path: path.display().to_string(),
+        }
+    }
+
+    #[test]
+    fn read_only_reads_and_cannot_write() {
+        let (dir, path) = v1_file("ro");
+        let before = std::fs::read(&path).unwrap();
+        let s = Store::open_read_only(&path).unwrap();
+        assert_eq!(s.search("A", 10).unwrap().len(), 1);
+        assert!(s.add(new_bookmark("https://b.com", "B", None)).is_err());
+        assert!(s.set_setting("k", "v").is_err());
+        drop(s);
+        assert_eq!(std::fs::read(&path).unwrap(), before, "the file changed");
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn read_only_sees_the_wal_and_is_not_blocked_by_a_writer() {
+        let (dir, path) = v1_file("ro-wal");
+        let writer = Store::open(&path).unwrap();
+        writer
+            .add(new_bookmark("https://b.com", "B", None))
+            .unwrap();
+        let tx = Transaction::new_unchecked(&writer.conn, TransactionBehavior::Immediate).unwrap();
+        writer.set_setting("k", "uncommitted").unwrap();
+        let s = Store::open_read_only(&path).unwrap();
+        assert_eq!(s.list().unwrap().len(), 2);
+        assert_eq!(s.get_setting("k").unwrap(), None);
+        drop((s, tx));
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn read_only_creates_nothing_for_a_missing_or_empty_database() {
+        let dir = std::env::temp_dir().join(format!("marks-ro-missing-{}", std::process::id()));
+        let path = dir.join("marks.db");
+        let err = Store::open_read_only(&path).err().unwrap();
+        assert_eq!(failure_msg(&err), Some(&not_ready(&path)));
+        assert!(!dir.exists());
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(&path, "").unwrap();
+        let err = Store::open_read_only(&path).err().unwrap();
+        assert_eq!(failure_msg(&err), Some(&not_ready(&path)));
+        assert_eq!(std::fs::metadata(&path).unwrap().len(), 0);
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn read_only_never_migrates() {
+        let (dir, path) = v1_file("ro-old");
+        let err = Store::open_read_only_with(&path, ADDITIVE_V2)
+            .err()
+            .unwrap();
+        assert_eq!(failure_msg(&err), Some(&not_ready(&path)));
+        assert_eq!(store_version(&Store::open_read_only(&path).unwrap()), 1);
+        assert!(!dir.join(BACKUP_DIR).exists());
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn read_only_accepts_newer_additive_and_refuses_breaking() {
+        let (dir, path) = v1_file("ro-new");
+        drop(Store::open_with(&path, ADDITIVE_V2).unwrap());
+        assert_eq!(
+            Store::open_read_only(&path).unwrap().list().unwrap().len(),
+            1
+        );
+        std::fs::remove_dir_all(dir).unwrap();
+        let (dir, path) = v1_file("ro-too-new");
+        drop(Store::open_with(&path, BREAKING_V2).unwrap());
+        let err = Store::open_read_only(&path).err().unwrap();
+        assert!(matches!(
+            failure_msg(&err),
+            Some(Msg::DatabaseTooNew { .. })
+        ));
+        std::fs::remove_dir_all(dir).unwrap();
     }
 
     #[test]
