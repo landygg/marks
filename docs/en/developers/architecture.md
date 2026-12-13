@@ -40,6 +40,7 @@ marks is a Cargo workspace with a pnpm workspace beside it. All the logic lives 
 | `capture` | Decides what is stored from a capture sent by the extension |
 | `netscape` | Reads and writes the `bookmarks.html` format |
 | `transfer` | Import (`read_file`, `preview`, `apply`) and `export_html` |
+| `agent` | What an agent may do with one profile: `Reader` searches, reads in pages and lists tags, with caps. It opens the database read-only on every call |
 
 `normalize_url`, in `lib.rs`, drops the fragment and the `utm_` parameters. It keeps fragments that start with `#/` or `#!`, because those are routes of a web app.
 
@@ -55,12 +56,23 @@ See [Languages and text](i18n.md) for the details.
 
 ## `crates/cli`
 
-The `marks` binary. Subcommands: `add`, `list`, `search`, `export`, `import`, `export-html`, `stats` and `profiles`.
+The `marks` binary. Subcommands: `add`, `list`, `search`, `export`, `import`, `export-html`, `stats`, `profiles` and `mcp`.
 
 - It only queues: it never downloads pages or calls models. The app extracts what was queued the next time it opens.
 - `--profile <name>` picks the profile. Without it, the CLI uses the first profile, not the one active in the app.
 - `--db <path>` or the `MARKS_DB` variable pick the database.
 - There is no `help` subcommand: help is `--help`.
+
+### `marks mcp`
+
+An MCP server over stdio, in `crates/cli/src/mcp.rs`, on the official SDK, `rmcp`. It offers three read-only tools (`search_bookmarks`, `read_bookmark` and `list_tags`) that only call `core::agent`.
+
+- It is handled before `Library::open`, which writes and migrates. It uses `profiles::open_read_only` and `Store::open_read_only`: SQLite rejects any write, and a missing or older database gives `Msg::DatabaseNotReady`.
+- It opens and closes the database on every call: a client may keep it running for days, and this way it sees whatever the app changes, migrates or deletes.
+- It uses no network, models or keychain, and reads no token.
+- Only the protocol goes to stdout. core's errors are tool results, translated; the text the model reads is in English (see [Languages and text](i18n.md#the-guards)).
+
+The user guide is [Using marks from an AI agent](../agents.md).
 
 ## `apps/desktop`
 

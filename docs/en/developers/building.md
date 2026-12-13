@@ -64,8 +64,9 @@ The script:
 
 1. Picks the signing identity.
 2. Calls `scripts/build-appex.sh`, which builds the extension, compiles the Swift handler for `arm64` and `x86_64`, joins them with `lipo`, and signs the appex with the hardened runtime into `target/appex/marks Safari Extension.appex`. It takes the version from `apps/extension/manifest.json` and the minimum macOS from `tauri.conf.json`.
-3. Builds `marks.app` with `tauri build --bundles app --config src-tauri/tauri.release.conf.json`, which copies the appex into `Contents/PlugIns/`. Tauri signs the app with the same identity and the hardened runtime.
-4. Verifies the signature.
+3. Builds the CLI (`marks-cli`) in release for that architecture and leaves it in `target/sidecar/marks-<triple>`.
+4. Builds `marks.app` with `tauri build --bundles app --config src-tauri/tauri.release.conf.json`, which copies the appex into `Contents/PlugIns/` and the CLI to `Contents/MacOS/marks`. Tauri signs the app and the CLI with the same identity and the hardened runtime.
+5. Verifies the signature.
 
 With `--target <triple>` it builds for that architecture (`aarch64-apple-darwin` or `x86_64-apple-darwin`) and leaves the app in `target/<triple>/release/bundle/macos/`. With `--dmg` it also builds the DMG, in `target/<triple>/release/bundle/dmg/` (with `CI=true`, without driving Finder). Any other argument (for example `--config '<json>'`) goes to `tauri build`; `--target` and `--dmg` are recognized in any position.
 
@@ -84,7 +85,7 @@ To check the result:
 scripts/verify-bundle.sh target/release/bundle/macos/marks.app
 ```
 
-It exits with 1 if the appex is missing from `Contents/PlugIns/`, lacks the sandbox or isn't universal, if the app or the appex lacks the hardened runtime, or if `codesign --verify --strict --deep` fails.
+It exits with 1 if the appex is missing from `Contents/PlugIns/`, lacks the sandbox or isn't universal, if the CLI is missing from `Contents/MacOS/marks`, isn't for the app's architecture or, when that is the machine's, doesn't start with the bundle's version, if the app, the appex or the CLI lacks the hardened runtime, or if `codesign --verify --strict --deep` fails.
 
 Register a single copy of `marks.app` with Safari. If the one in `target/` and an installed one coexist, Safari may load the wrong extension.
 

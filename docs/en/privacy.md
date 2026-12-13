@@ -13,6 +13,7 @@ marks keeps your data on your computer and only connects to the network for what
 | Does it sync your bookmarks anywhere? | No |
 | Does it download the pages you save? | Yes: that's its job |
 | Does it send content to an AI provider? | Only if you turn AI on. AI is off by default, and the default provider is local |
+| Does it give your bookmarks to an AI agent? | Only if you connect one. That agent's provider sees what the agent reads |
 | Does it check for updates? | Yes, on GitHub, once a day. Turn it off in Settings → Updates |
 
 ## What stays on your computer
@@ -63,6 +64,14 @@ marks checks GitHub for a new version.
 - **What it carries:** the request URL names the system (`darwin`) and the Mac's architecture (`aarch64`), and the User-Agent header says `tauri-plugin-updater/<version>`, the name and version of the component that checks for updates. It doesn't carry your marks version. As with any connection, GitHub sees your IP address. It carries none of your bookmarks, your token or any of your data.
 - **When:** 30 seconds after marks opens and once a day while it stays open, only on Apple silicon Macs; and whenever you press “Check for updates”.
 - **How to turn it off:** Settings → Updates → “Check automatically”. See [Updates](updates.md).
+
+### 4. An agent, if you connect one
+
+marks can give an AI agent (Claude Code, Claude Desktop, Codex…) read-only access. It isn't on by default: it only happens if you add it to that program's configuration. See [Using marks from an AI agent](agents.md).
+
+- **What it receives:** what it asks for from **one profile**: search results (title, URL, summary, tags and status), a bookmark's saved text with its metadata and **your notes**, and the list of tags. Error messages may carry the database's path, which includes your Mac user name.
+- **Who sees it:** marks sends nothing to the network; it hands it to the agent's program, on your computer. That program usually sends what it reads to its provider (Anthropic, OpenAI…), under their terms.
+- **What it never receives:** the other profiles, the extension token, the settings or the AI keys.
 
 ### And nothing else
 

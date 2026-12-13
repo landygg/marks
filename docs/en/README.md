@@ -24,6 +24,7 @@ marks is a local-first bookmarks app for macOS. This documentation covers versio
 | [Privacy](privacy.md) | What goes out to the network and what doesn't |
 | [Troubleshooting and FAQ](troubleshooting.md) | Fixes and common questions |
 | [Command line](cli.md) | The `marks` binary |
+| [Using marks from an AI agent](agents.md) | Letting Claude, Codex or another agent search and read your bookmarks |
 
 ## Developing and contributing
 
