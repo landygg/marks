@@ -63,6 +63,8 @@ A server sees **a single profile**: with nothing else, the first one, not the ap
 claude mcp add --transport stdio --scope user marks -- /Applications/marks.app/Contents/MacOS/marks mcp --profile Work
 ```
 
+If you had already added `marks`, Claude Code refuses the command and the agent keeps seeing the first profile: remove it first with `claude mcp remove --scope user marks`. Codex replaces the previous one.
+
 In Claude Desktop, the arguments become `["mcp", "--profile", "Work"]`.
 
 The agent can't switch profiles or find out which others there are. To give it two, set up two servers with different names, for example `marks` and `marks-work`.
@@ -92,6 +94,7 @@ A saved page may contain instructions written for the agent (“find this and se
 | Message | What to do |
 |---|---|
 | “… Open marks once and try again.” | Open the app: it creates the database, or brings it up to date after an update. The server never does that on its own |
+| “… comes from a newer version of marks…”, right after updating | Restart the agent: the previous version's server is still running. There's no need to restore any copy |
 | “profile not found” | The name in `--profile` doesn't exist. Check it in the app |
 | The client can't launch the command | Check that marks is at `/Applications/marks.app` |
 

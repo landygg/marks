@@ -140,7 +140,6 @@ mod tests {
     use crate::msg::failure_msg;
     use crate::profiles::{Library, ProfileSeed};
     use crate::store::{BookmarkPatch, NewBookmark, lock};
-    use std::path::Path;
 
     const NOTES_HEADING: &str = "## Notes";
 
@@ -368,17 +367,5 @@ mod tests {
         ] {
             assert!(json.contains("rust") && !json.contains(&token), "{json}");
         }
-    }
-
-    #[test]
-    fn leaves_the_database_untouched() {
-        let f = Fixture::new("untouched");
-        let id = f.add(1, with_tags(&["rust"]));
-        let digest = |path: &Path| std::fs::read(path).unwrap();
-        let before = digest(&f.reader.primary);
-        f.reader.search("rust", 10).unwrap();
-        f.reader.read(id, 0).unwrap();
-        f.reader.tags().unwrap();
-        assert!(digest(&f.reader.primary) == before, "the file changed");
     }
 }

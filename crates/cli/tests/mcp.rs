@@ -207,6 +207,8 @@ fn lists_exactly_three_read_only_tools() {
 fn searches_and_reads() {
     let dir = TempDir::new("read");
     dir.add("https://example.com/a", "Rust ownership", "rust");
+    // No other process has it open: a write would reach the file itself, not only the WAL.
+    let before = std::fs::read(dir.db()).unwrap();
     let mut s = Session::new(&dir);
     let found = s.ok("search_bookmarks", json!({"query": "rust"}));
     assert_eq!(found["profile"], "Personal");
@@ -230,6 +232,10 @@ fn searches_and_reads() {
     let text = result["content"][0]["text"].as_str().unwrap();
     assert_eq!(&serde_json::from_str::<Value>(text).unwrap(), page);
     s.finish();
+    assert!(
+        std::fs::read(dir.db()).unwrap() == before,
+        "the file changed"
+    );
 }
 
 #[test]

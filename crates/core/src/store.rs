@@ -371,7 +371,8 @@ impl Store {
         let not_ready = || Msg::DatabaseNotReady {
             path: path.display().to_string(),
         };
-        if !path.exists() {
+        // Only a file known to be missing: one that cannot be reached fails below, with its cause.
+        if !path.try_exists().unwrap_or(true) {
             return Err(not_ready().err());
         }
         let conn = Connection::open_with_flags(
@@ -2235,6 +2236,25 @@ mod tests {
         let err = Store::open_read_only(&path).err().unwrap();
         assert_eq!(failure_msg(&err), Some(&not_ready(&path)));
         assert_eq!(std::fs::metadata(&path).unwrap().len(), 0);
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    #[cfg(unix)]
+    fn read_only_does_not_call_an_unreachable_database_missing() {
+        use std::os::unix::fs::PermissionsExt;
+        let (dir, path) = v1_file("ro-denied");
+        let set_mode = |mode| {
+            std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(mode)).unwrap();
+        };
+        set_mode(0o000);
+        let opened = Store::open_read_only(&path);
+        set_mode(0o700);
+        let err = opened.err().unwrap();
+        assert!(
+            matches!(failure_msg(&err), Some(Msg::OpenDatabase { .. })),
+            "{err:?}"
+        );
         std::fs::remove_dir_all(dir).unwrap();
     }
 
