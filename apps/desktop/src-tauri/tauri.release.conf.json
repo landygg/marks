@@ -1,5 +1,6 @@
 {
   "bundle": {
+    "externalBin": ["../../../target/sidecar/marks"],
     "macOS": {
       "files": {
         "PlugIns/marks Safari Extension.appex": "../../../target/appex/marks Safari Extension.appex"
