@@ -48,7 +48,7 @@ fn stderr(out: &Output) -> String {
 }
 
 /// CLI subcommands, to check each one's help.
-const COMMANDS: [&str; 8] = [
+const COMMANDS: [&str; 9] = [
     "add",
     "profiles",
     "list",
@@ -57,6 +57,7 @@ const COMMANDS: [&str; 8] = [
     "import",
     "export-html",
     "stats",
+    "mcp",
 ];
 
 /// English clap pieces that must not appear in the Spanish help.
@@ -112,6 +113,7 @@ fn help_follows_lang() {
             assert!(!es.contains(word), "{word} en {args:?}: {es}");
         }
         let en = stdout(&db.run("en_US.UTF-8", &args));
+        assert!(en.contains("Usage:"), "{args:?}: {en}");
         for word in SPANISH {
             assert!(!en.contains(word), "{word} en {args:?}: {en}");
         }
