@@ -4,6 +4,8 @@ All notable changes to marks are listed here. The format follows [Keep a Changel
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-13
+
 ### Added
 
 - An AI agent (Claude Code, Claude Desktop, Codex or any other MCP client) can search your bookmarks, read the saved pages with your notes and see your tags. It's read-only, sees a single profile and works with the app closed. Nothing changes until you add marks to your agent: see [Using marks from an AI agent](https://github.com/landygg/marks/blob/main/docs/en/agents.md), and its advice on what not to share.
