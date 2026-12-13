@@ -9,7 +9,7 @@ use rusqlite::{
     Connection, OpenFlags, OptionalExtension, Params, Transaction, TransactionBehavior, params,
 };
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, MutexGuard, Once};
 use std::time::Duration;
@@ -862,6 +862,22 @@ impl Store {
             all.extend(split_tags(&row?));
         }
         Ok(all.into_iter().collect())
+    }
+
+    /// How many bookmarks carry each tag: most used first, ties by name.
+    pub fn tag_counts(&self) -> Result<Vec<(String, usize)>> {
+        let mut stmt = self.conn.prepare("SELECT tags FROM bookmarks")?;
+        let rows = stmt.query_map([], |r| r.get::<_, String>(0))?;
+        let mut counts = BTreeMap::new();
+        for row in rows {
+            for tag in split_tags(&row?) {
+                *counts.entry(tag).or_insert(0) += 1;
+            }
+        }
+        let mut counts: Vec<(String, usize)> = counts.into_iter().collect();
+        // Stable: ties keep the map's order, by name.
+        counts.sort_by_key(|(_, n)| std::cmp::Reverse(*n));
+        Ok(counts)
     }
 
     pub fn count_unsummarized(&self) -> Result<usize> {
