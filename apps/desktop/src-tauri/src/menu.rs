@@ -138,7 +138,7 @@ fn about<R: Runtime>(app: &AppHandle<R>) -> AboutMetadata<'static> {
 mod tests {
     use super::*;
 
-    /// Tauri 2.12.5's `Menu::default` on macOS (`tauri/src/menu/menu.rs`), constructor by
+    /// Tauri 2.13.0's `Menu::default` on macOS (`tauri/src/menu/menu.rs`), constructor by
     /// constructor. Compare with theirs when upgrading Tauri. Cannot be built in a test: muda only
     /// creates menus on the main thread.
     const TAURI_DEFAULT: &[(&str, &[Kind])] = {
