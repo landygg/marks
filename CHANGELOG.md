@@ -4,7 +4,7 @@ All notable changes to marks are listed here. The format follows [Keep a Changel
 
 ## [Unreleased]
 
-## [1.3.0] - 2026-12-13
+## [1.3.0] - 2026-12-14
 
 ### Added
 
