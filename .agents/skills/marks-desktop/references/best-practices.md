@@ -1,6 +1,6 @@
 # Buenas prácticas de Tauri 2 + Svelte 5 y estado de marks
 
-Investigado el 2026-11-11 sobre la documentación oficial (v2.tauri.app, svelte.dev), que pesa más que blogs y skills de terceros. Versiones en el repo: `tauri` 2.12.5, Svelte 5, Vite 8.
+Investigado el 2026-11-11 sobre la documentación oficial (v2.tauri.app, svelte.dev), que pesa más que blogs y skills de terceros. Versiones en el repo: `tauri` 2.13.0, Svelte 5, Vite 8.
 
 ## Backend (Tauri 2)
 
@@ -16,7 +16,7 @@ Investigado el 2026-11-11 sobre la documentación oficial (v2.tauri.app, svelte.
 | Eventos: sin tipo, sin respuesta, solo JSON; para flujos, `Channel`. Siempre `unlisten` | Tauri, Calling Rust | Cumple: eventos sin carga como aviso de recarga |
 | Capabilities por etiqueta de ventana, mínimas, un fichero por capability | Tauri, Capabilities | Cumple: `default.json` solo para `main`; `extractor` y `parser` sin ninguna (test). `tauri-plugin-dialog` se usa solo desde Rust, sin permisos `dialog:` |
 | Ventana sin capability = sin IPC; contenido remoto solo con `remote.urls` | Tauri, Capabilities | Cumple: no hay `remote.urls` |
-| Comandos propios accesibles desde todas las ventanas salvo `AppManifest::commands` en `build.rs` | Tauri, Capabilities; `tauri` 2.12.5 `webview/mod.rs` | Cumple desde 2026-11-11: `AppManifest` con los 42 comandos y un `allow-*` por comando solo para `main`. Un comando no concedido se rechaza (falla cerrado); un test compara `generate_handler!`, `build.rs` y la capability |
+| Comandos propios accesibles desde todas las ventanas salvo `AppManifest::commands` en `build.rs` | Tauri, Capabilities; `tauri` 2.13.0 `webview/mod.rs` | Cumple desde 2026-11-11: `AppManifest` con los 42 comandos y un `allow-*` por comando solo para `main`. Un comando no concedido se rechaza (falla cerrado); un test compara `generate_handler!`, `build.rs` y la capability |
 | CSP lo más restrictiva posible; nada de scripts remotos; Tauri añade nonces/hashes | Tauri, CSP | Cumple: `default-src 'self'`, imágenes `self`/`data:`, y `form-action`, `base-uri`, `frame-src` y `object-src` a `'none'` (las dos primeras no heredan de `default-src`). `style-src 'unsafe-inline'` lo pide Svelte para estilos en línea |
 
 ## Frontend (Svelte 5)
