@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds marks.app with the Safari extension appex inside, both signed with the same identity.
+# Builds marks.app with the Safari extension appex and the marks CLI inside, all signed with the same identity.
 # Usage: scripts/build-app.sh [--target <triple>] [--dmg] [extra tauri build args, e.g. --config <json>]
 # Identity: $APPLE_SIGNING_IDENTITY, else $CODESIGN_IDENTITY, else the first "Apple Development", else ad-hoc.
 set -euo pipefail
@@ -34,6 +34,12 @@ fi
 export APPLE_SIGNING_IDENTITY="$identity"
 
 scripts/build-appex.sh
+
+# The CLI (and with it `marks mcp`) goes next to the app's executable; Tauri signs it with the app.
+triple="${target:-$(rustc -vV | sed -n 's/^host: //p')}"
+cargo build --release --locked -p marks-cli --target "$triple"
+mkdir -p target/sidecar
+cp "target/$triple/release/marks" "target/sidecar/marks-$triple"
 
 args=(build --bundles "$bundles" --config "$RELEASE_CONF")
 [[ -z "$target" ]] || args+=(--target "$target")

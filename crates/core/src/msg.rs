@@ -19,6 +19,7 @@ pub enum Msg {
     DatabaseTooNew { path: String },
     DatabaseUnknown { path: String },
     DatabaseUnreadable { path: String },
+    DatabaseNotReady { path: String },
     Backup { path: String },
     InvalidUrl,
     GroupNameEmpty,

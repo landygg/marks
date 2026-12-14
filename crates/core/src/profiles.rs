@@ -414,6 +414,26 @@ impl Library {
     }
 }
 
+/// One profile and its store, read-only: by name like `Library::find`, or the first one without a
+/// name. Writes nothing, unlike `Library::open`, and never reads a token.
+pub fn open_read_only(primary: &Path, name: Option<&str>) -> Result<(Profile, Store)> {
+    let registry = Store::open_read_only(primary)?;
+    let row = match name {
+        Some(name) => registry
+            .conn
+            .query_row(SELECT_BY_NAME, [name.trim()], profile_from_row),
+        None => registry
+            .conn
+            .query_row(SELECT_PROFILE, [DEFAULT_PROFILE_ID], profile_from_row),
+    };
+    let profile = row.optional()?.msg(Msg::ProfileNotFound)?;
+    if profile.id == DEFAULT_PROFILE_ID {
+        return Ok((profile, registry));
+    }
+    let store = Store::open_read_only(&profile_db_path(primary, ProfileId(profile.id)))?;
+    Ok((profile, store))
+}
+
 /// Deletes the database and its `-wal` and `-shm`; missing files are not an error.
 fn remove_db_files(path: &Path) -> Result<()> {
     for suffix in DB_FILE_SUFFIXES {
@@ -552,6 +572,41 @@ mod tests {
             );
         }
         std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn read_only_opens_one_profile_by_name() {
+        let (lib, dir) = temp_library();
+        let primary = dir.join("marks.db");
+        lib.create("Trabajo", "TR").unwrap();
+        // The profile's file does not exist until something opens it.
+        assert!(matches!(
+            err_of(open_read_only(&primary, Some("Trabajo"))),
+            Msg::DatabaseNotReady { .. }
+        ));
+        lock(&lib.store(1).unwrap())
+            .unwrap()
+            .add(new_bookmark("https://one.com"))
+            .unwrap();
+        lock(&lib.store(2).unwrap())
+            .unwrap()
+            .add(new_bookmark("https://two.com"))
+            .unwrap();
+        lib.set_active(2).unwrap();
+        // Without a name, the first profile, not the active one.
+        for (name, id, url) in [
+            (None, 1, "https://one.com/"),
+            (Some(" trabajo "), 2, "https://two.com/"),
+        ] {
+            let (profile, store) = open_read_only(&primary, name).unwrap();
+            assert_eq!(profile.id, id);
+            assert_eq!(store.get(1).unwrap().unwrap().url, url);
+        }
+        assert_eq!(
+            err_of(open_read_only(&primary, Some("Nada"))),
+            Msg::ProfileNotFound
+        );
+        cleanup(lib, dir);
     }
 
     #[test]

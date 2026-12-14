@@ -1,5 +1,6 @@
 //! Bookmarks core. The Tauri app, the MCP server and the CLI only wrap it.
 
+pub mod agent;
 pub mod ai;
 pub mod ai_health;
 pub mod blocked;
