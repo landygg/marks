@@ -62,10 +62,11 @@ En Ajustes, las secciones de la app van bajo «Aplicación» y las del perfil ac
 
 marks procesa los bookmarks pendientes de **todos** los perfiles, no solo del activo, por turnos. La barra de estado solo muestra lo del perfil activo.
 
-## Con la extensión y la línea de comandos
+## Con la extensión, la línea de comandos y un agente
 
 - **Extensión:** guarda en el perfil dueño del token que tenga pegado, no en el perfil activo de la app. Así, un perfil del navegador se puede emparejar con un perfil de marks. Ver [Extensión del navegador](browser-extension.md).
 - **Línea de comandos:** sin `--profile <nombre>` usa el primer perfil, no el activo de la app. Ver [Línea de comandos](cli.md).
+- **Agente:** un servidor MCP ve un solo perfil, el que fijes al configurarlo; sin `--profile`, el primero. Ver [Usar marks desde un agente](agents.md).
 
 ## Dónde se guardan
 

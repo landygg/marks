@@ -35,7 +35,9 @@ Con esas dos versiones, comprueba:
 - Primer arranque desde el DMG descargado con un navegador, con «Abrir igualmente» ([Instalación](../installation.md)).
 - Importar y exportar un `bookmarks.html`.
 - La IA con Ollama: «Probar conexión» y un resumen.
-- Actualizar desde la versión anterior con el updater: la app nueva abre sin pasar otra vez por «Abrir igualmente» y `xattr -l /Applications/marks.app` no muestra `com.apple.quarantine`.
+- Actualizar desde la versión anterior con el updater: la app nueva abre sin pasar otra vez por «Abrir igualmente» y `xattr -l /Applications/marks.app` no muestra `com.apple.quarantine`. El binario `Contents/MacOS/marks` está, y el servidor MCP responde tras reiniciar el cliente.
+- **Bloquea la release:** con la app bajada con un navegador y abierta con «Abrir igualmente», Claude Code y Claude Desktop lanzan `/Applications/marks.app/Contents/MacOS/marks mcp` sin aviso de macOS. Si macOS lo bloquea, repite tras `xattr -dr com.apple.quarantine /Applications/marks.app`; si así funciona, documéntalo como paso necesario en [Usar marks desde un agente](../agents.md).
+- El servidor MCP, con `MARKS_DB` en la configuración del cliente y una biblioteca de prueba: Claude Code, Claude Desktop y Codex buscan y leen; con la app cerrada y con la app extrayendo a la vez; dos servidores, uno por perfil, ven cada uno lo suyo; un bookmark de más de 20 000 caracteres se lee hasta el final; macOS no pide el llavero en ningún momento.
 
 ## 3. Build
 
@@ -54,6 +56,8 @@ Comprobado con Tauri 2.12 y el certificado autofirmado: Tauri **no** vuelve a fi
 `scripts/verify-bundle.sh <marks.app>` comprueba el resultado: el appex dentro de `Contents/PlugIns/`, con sandbox, universal, y la app y el appex con hardened runtime y una firma válida (`codesign --verify --strict --deep`).
 
 Con `--dmg`, `scripts/build-app.sh` construye también el DMG: `target/<triple>/release/bundle/dmg/marks_<versión>_aarch64.dmg` (o `_x64.dmg`). Con `CI=true`, Tauri no automatiza Finder por AppleScript, así que el DMG se construye sin sesión gráfica, como en CI.
+
+El CLI `marks` viaja en `Contents/MacOS/marks` (`bundle.externalBin` en `tauri.release.conf.json`, que solo usa `build-app.sh`: `tauri dev` y un `tauri build` a secas no lo llevan). `build-app.sh` lo compila antes para el mismo destino, y Tauri lo firma con la app. `verify-bundle.sh` comprueba que está, que su arquitectura es la de la app, su hardened runtime y, si es la de la máquina, que arranca y dice la versión del bundle.
 
 ## 4. Firma, sin notarización
 

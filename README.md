@@ -11,6 +11,7 @@ Local-first bookmarks for macOS. Save a URL and marks downloads the page, turns 
 - **Optional AI.** [Ollama](https://ollama.com) on your machine, or OpenAI, Anthropic and OpenAI-compatible servers.
 - **Browser extension** for Chromium browsers (recommended) and Safari (experimental).
 - **Import and export** the `bookmarks.html` file that Chrome and Safari use.
+- **AI agents can read it.** Claude, Codex and other MCP clients can search and read one profile, [read-only](docs/en/agents.md).
 - **In English and Spanish.**
 
 ## Status

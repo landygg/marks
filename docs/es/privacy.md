@@ -13,6 +13,7 @@ marks guarda tus datos en tu equipo y solo se conecta a la red para lo que tú l
 | ¿Sincroniza tus bookmarks con algún sitio? | No |
 | ¿Descarga las páginas que guardas? | Sí: es su función |
 | ¿Envía el contenido a un proveedor de IA? | Solo si activas la IA. Por defecto, la IA está desactivada, y el proveedor por defecto es local |
+| ¿Da tus bookmarks a un agente de IA? | Solo si tú conectas uno. El proveedor de ese agente ve lo que el agente lea |
 | ¿Comprueba si hay actualizaciones? | Sí, en GitHub, una vez al día. Se desactiva en Ajustes → Actualizaciones |
 
 ## Qué se queda en tu equipo
@@ -63,6 +64,14 @@ marks comprueba en GitHub si hay una versión nueva.
 - **Qué lleva:** la URL de la petición nombra el sistema (`darwin`) y la arquitectura del Mac (`aarch64`), y la cabecera User-Agent dice `tauri-plugin-updater/<versión>`, el nombre y la versión del componente que comprueba las actualizaciones. No lleva la versión de marks que tienes. Como en cualquier conexión, GitHub ve tu dirección IP. No lleva tus bookmarks, ni tu token, ni nada de tus datos.
 - **Cuándo:** 30 segundos después de abrir marks y una vez al día mientras siga abierta, solo en Mac con Apple silicon; y cada vez que pulsas «Buscar actualizaciones».
 - **Cómo se desactiva:** Ajustes → Actualizaciones → «Buscar automáticamente». Ver [Actualizaciones](updates.md).
+
+### 4. Un agente, si lo conectas
+
+marks puede dar acceso de solo lectura a un agente de IA (Claude Code, Claude Desktop, Codex…). No viene activado: solo ocurre si lo añades a la configuración de ese programa. Ver [Usar marks desde un agente](agents.md).
+
+- **Qué recibe:** lo que pida de **un perfil**: resultados de búsqueda (título, URL, resumen, etiquetas y estado), el texto guardado de un bookmark con sus metadatos y **tus notas**, y la lista de etiquetas. Los mensajes de error pueden llevar la ruta de la base de datos, con tu nombre de usuario del Mac.
+- **Quién lo ve:** marks no envía nada a la red; se lo entrega al programa del agente, en tu equipo. Ese programa suele enviar lo que lee a su proveedor (Anthropic, OpenAI…), con sus condiciones.
+- **Qué no recibe nunca:** los demás perfiles, el token de la extensión, los ajustes ni las claves de IA.
 
 ### Y nada más
 

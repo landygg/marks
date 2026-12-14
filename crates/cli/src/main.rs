@@ -1,6 +1,9 @@
+mod mcp;
+
 use anyhow::Result;
 use clap::error::{ContextKind, ContextValue, ErrorKind};
 use clap::{Arg, ArgAction, Command, CommandFactory, FromArgMatches, Parser, Subcommand};
+use marks_core::agent::Reader;
 use marks_core::msg::{Msg, MsgExt};
 use marks_core::netscape;
 use marks_core::profiles::{DEFAULT_PROFILE_ID, Library, ProfileSeed};
@@ -55,6 +58,7 @@ enum Cmd {
         file: PathBuf,
     },
     Stats,
+    Mcp,
 }
 
 /// The clap definition with the active language's texts: clap only accepts them at build time.
@@ -121,6 +125,7 @@ fn command() -> Command {
             vec![("file", CliText::ValueFile)],
         ),
         ("stats", CliText::HelpStats, CliText::UsageStats, vec![]),
+        ("mcp", CliText::HelpMcp, CliText::UsageMcp, vec![]),
     ];
     let db_help = CliText::HelpDb {
         env: DB_ENV.to_string(),
@@ -292,6 +297,14 @@ fn main() -> ExitCode {
 }
 
 fn run(cli: Cli) -> Result<()> {
+    // Before `Library::open`, which writes and migrates.
+    if let Cmd::Mcp = cli.cmd {
+        return mcp::serve(Reader {
+            primary: cli.db,
+            profile: cli.profile,
+            notes_heading: DataText::NotesHeading.localize(),
+        });
+    }
     let library = Library::open(
         &cli.db,
         &ProfileSeed {
@@ -312,8 +325,8 @@ fn run(cli: Cli) -> Result<()> {
     // Each branch takes the lock only for its own call.
     let store = library.store(id)?;
     match cli.cmd {
-        // Handled above: listing profiles needs no profile's store.
-        Cmd::Profiles => {}
+        // Handled above: neither needs a profile's store.
+        Cmd::Profiles | Cmd::Mcp => {}
         Cmd::Add {
             url,
             title,

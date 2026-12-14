@@ -62,10 +62,11 @@ In Settings, the app's sections sit under “Application” and those of the act
 
 marks processes the pending bookmarks of **every** profile, not just the active one, taking turns. The status bar only shows the active profile's work.
 
-## With the extension and the command line
+## With the extension, the command line and an agent
 
 - **Extension:** it saves to the profile that owns the token pasted into it, not to the app's active profile. That lets you pair a browser profile with a marks profile. See [Browser extension](browser-extension.md).
 - **Command line:** without `--profile <name>` it uses the first profile, not the app's active one. See [Command line](cli.md).
+- **Agent:** an MCP server sees a single profile, the one you set when configuring it; without `--profile`, the first one. See [Using marks from an AI agent](agents.md).
 
 ## Where they're stored
 

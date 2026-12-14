@@ -40,6 +40,7 @@ marks es un workspace de Cargo con un workspace de pnpm al lado. Toda la lógica
 | `capture` | Decide qué se guarda de una captura que envía la extensión |
 | `netscape` | Lee y escribe el formato `bookmarks.html` |
 | `transfer` | Importar (`read_file`, `preview`, `apply`) y `export_html` |
+| `agent` | Lo que puede hacer un agente con un perfil: `Reader` busca, lee por páginas y lista etiquetas, con topes. Abre la base en solo lectura en cada llamada |
 
 `normalize_url`, en `lib.rs`, quita el fragmento y los parámetros `utm_`. Conserva los fragmentos que empiezan por `#/` o `#!`, porque son rutas de una aplicación web.
 
@@ -55,12 +56,23 @@ El detalle está en [Idiomas y textos](i18n.md).
 
 ## `crates/cli`
 
-El binario `marks`. Subcomandos: `add`, `list`, `search`, `export`, `import`, `export-html`, `stats` y `profiles`.
+El binario `marks`. Subcomandos: `add`, `list`, `search`, `export`, `import`, `export-html`, `stats`, `profiles` y `mcp`.
 
 - Solo encola: no descarga páginas ni llama a modelos. La app extrae lo encolado al abrirse.
 - `--profile <nombre>` elige el perfil. Sin la opción usa el primer perfil, no el activo de la app.
 - `--db <ruta>` o la variable `MARKS_DB` eligen la base de datos.
 - No hay subcomando `help`: la ayuda es `--help`.
+
+### `marks mcp`
+
+Un servidor MCP por stdio, en `crates/cli/src/mcp.rs`, con el SDK oficial `rmcp`. Da tres herramientas de solo lectura (`search_bookmarks`, `read_bookmark` y `list_tags`) que solo llaman a `core::agent`.
+
+- Se atiende antes de `Library::open`, que escribe y migra. Usa `profiles::open_read_only` y `Store::open_read_only`: SQLite rechaza cualquier escritura, y una base que falta o es más antigua da `Msg::DatabaseNotReady`.
+- Abre y cierra la base en cada llamada: un cliente puede tenerlo en marcha días, y así ve lo que la app cambie, migre o elimine.
+- No usa red, modelos ni llavero, y no lee ningún token.
+- Solo el protocolo va a stdout. Los errores de core son resultados de la herramienta, traducidos; los textos que lee el modelo van en inglés (ver [Idiomas y textos](i18n.md#las-guardas)).
+
+La guía de uso está en [Usar marks desde un agente](../agents.md).
 
 ## `apps/desktop`
 

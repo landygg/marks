@@ -4,7 +4,20 @@
 
 `marks` es un binario de terminal que trabaja sobre la misma base de datos que la app. Sirve para añadir, listar, buscar, importar y exportar desde scripts.
 
-El binario `marks` no se distribuye: se compila desde el código con `cargo build --release -p marks-cli`, que deja `target/release/marks`. Ver [Compilar](developers/building.md).
+Desde la versión 1.3, viene dentro de la app y se actualiza con ella:
+
+```sh
+/Applications/marks.app/Contents/MacOS/marks --help
+```
+
+Para escribir solo `marks`, como en el resto de esta página, crea un enlace simbólico en una carpeta de tu `PATH`. Es opcional:
+
+```sh
+sudo mkdir -p /usr/local/bin
+sudo ln -s /Applications/marks.app/Contents/MacOS/marks /usr/local/bin/marks
+```
+
+Si desinstalas marks, borra también el enlace. El binario se puede compilar además desde el código: ver [Compilar](developers/building.md).
 
 ## Qué hace y qué no
 
@@ -28,6 +41,7 @@ marks [OPCIONES] <COMANDO>
 | `export-html <FICHERO>` | Exporta el perfil a un `bookmarks.html` |
 | `stats` | Cuenta los bookmarks por estado |
 | `profiles` | Lista los perfiles |
+| `mcp` | Da acceso de solo lectura a un agente. Lo lanza el cliente del agente, no tú. Ver [Usar marks desde un agente](agents.md) |
 
 | Opción | Qué hace |
 |---|---|

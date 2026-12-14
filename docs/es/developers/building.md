@@ -64,8 +64,9 @@ El script:
 
 1. Elige la identidad de firma.
 2. Llama a `scripts/build-appex.sh`, que construye la extensión, compila el manejador Swift para `arm64` y `x86_64`, los une con `lipo` y firma el appex con hardened runtime en `target/appex/marks Safari Extension.appex`. Toma la versión de `apps/extension/manifest.json` y el macOS mínimo de `tauri.conf.json`.
-3. Construye `marks.app` con `tauri build --bundles app --config src-tauri/tauri.release.conf.json`, que copia el appex a `Contents/PlugIns/`. Tauri firma la app con la misma identidad y hardened runtime.
-4. Verifica la firma.
+3. Compila el CLI (`marks-cli`) en release para esa arquitectura y lo deja en `target/sidecar/marks-<triple>`.
+4. Construye `marks.app` con `tauri build --bundles app --config src-tauri/tauri.release.conf.json`, que copia el appex a `Contents/PlugIns/` y el CLI a `Contents/MacOS/marks`. Tauri firma la app y el CLI con la misma identidad y hardened runtime.
+5. Verifica la firma.
 
 Con `--target <triple>` compila para esa arquitectura (`aarch64-apple-darwin` o `x86_64-apple-darwin`) y deja la app en `target/<triple>/release/bundle/macos/`. Con `--dmg` construye también el DMG, en `target/<triple>/release/bundle/dmg/` (con `CI=true`, sin automatizar Finder). Los demás argumentos (por ejemplo, `--config '<json>'`) pasan a `tauri build`; `--target` y `--dmg` se reconocen en cualquier posición.
 
@@ -84,7 +85,7 @@ Para comprobar el resultado:
 scripts/verify-bundle.sh target/release/bundle/macos/marks.app
 ```
 
-Sale con 1 si el appex no está en `Contents/PlugIns/`, si le falta el sandbox, si no es universal, si la app o el appex no llevan hardened runtime o si falla `codesign --verify --strict --deep`.
+Sale con 1 si el appex no está en `Contents/PlugIns/`, si le falta el sandbox, si no es universal, si falta el CLI en `Contents/MacOS/marks`, si su arquitectura no es la de la app o, cuando es la de la máquina, no arranca con la versión del bundle, si la app, el appex o el CLI no llevan hardened runtime o si falla `codesign --verify --strict --deep`.
 
 Registra en Safari una sola copia de `marks.app`. Si conviven la de `target/` y otra instalada, Safari puede cargar la extensión equivocada.
 

@@ -27,6 +27,9 @@ impl Localize for Msg {
             Msg::DatabaseUnreadable { path } => {
                 fl!(l, "error-database-unreadable", path = path.as_str())
             }
+            Msg::DatabaseNotReady { path } => {
+                fl!(l, "error-database-not-ready", path = path.as_str())
+            }
             Msg::Backup { path } => fl!(l, "error-backup", path = path.as_str()),
             Msg::InvalidUrl => fl!(l, "error-invalid-url"),
             Msg::GroupNameEmpty => fl!(l, "error-group-name-empty"),
@@ -189,6 +192,7 @@ mod tests {
             Msg::DatabaseTooNew { path: "/x".into() },
             Msg::DatabaseUnknown { path: "/x".into() },
             Msg::DatabaseUnreadable { path: "/x".into() },
+            Msg::DatabaseNotReady { path: "/x".into() },
             Msg::Backup { path: "/x".into() },
             Msg::InvalidUrl,
             Msg::GroupNameEmpty,
