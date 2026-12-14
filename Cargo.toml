@@ -23,15 +23,15 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sqlite-vec = "0.1.9"
 subtle = "2"
-tauri = { version = "2.12", features = ["tray-icon"] }
+tauri = { version = "2.13", features = ["tray-icon"] }
 tauri-build = "2"
 tauri-plugin-log = "2"
 tauri-plugin-opener = "2"
 tauri-plugin-dialog = "2"
 tauri-plugin-updater = "2"
 # Only the native alert when the database does not open. Same line as tauri-plugin-dialog (one copy);
-# move both together (see the rfd ignore in .github/dependabot.yml).
-rfd = { version = "0.17", default-features = false }
+# move both together.
+rfd = { version = "0.18", default-features = false }
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time", "net"] }
 tower = { version = "0.5", features = ["util"] }
 http-body-util = "0.1"

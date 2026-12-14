@@ -23,7 +23,7 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@sveltejs/vite-plugin-svelte": "^7.1.2",
-    "@tauri-apps/cli": "^2.12",
+    "@tauri-apps/cli": "^2.13",
     "@tsconfig/svelte": "^5",
     "@typescript/native": "npm:typescript@^7.0.2",
     "eslint": "^10.15.0",
