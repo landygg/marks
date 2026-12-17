@@ -466,7 +466,7 @@ mod tests {
             Some("https://example.com/favicon.ico")
         );
         assert_eq!(m.word_count, Some(49));
-        assert_eq!(m.extractor.as_deref(), Some("defuddle@0.19.6"));
+        assert_eq!(m.extractor.as_deref(), Some("defuddle@0.19.13"));
         assert!(m.description.is_some() && m.published.is_some());
     }
 
