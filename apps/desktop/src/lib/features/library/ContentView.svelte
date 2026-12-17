@@ -156,9 +156,9 @@
 <!-- The default item drops the task box; a glyph, since only lib/ui may draw fields. -->
 {#snippet listitem({ task, checked, children }: ListItemSnippetProps)}
   <li>
-    {#if task}<span class="task" role="img" aria-label={checked ? t.taskDone : t.taskOpen}
-        >{checked ? TASK_DONE : TASK_OPEN}</span
-      >{/if}{@render children?.()}
+    {#if task}<span class="task" role="img" aria-label={checked ? t.taskDone : t.taskOpen}>
+        {checked ? TASK_DONE : TASK_OPEN}
+      </span>{/if}{@render children?.()}
   </li>
 {/snippet}
 

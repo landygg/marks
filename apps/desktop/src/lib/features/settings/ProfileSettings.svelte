@@ -71,9 +71,9 @@
       helpRole={message ? 'alert' : 'status'}
       helpError={!!message}
     >
-      <Button variant="primary" type="submit" disabled={saving || !validProfile(name, initials)}
-        >{t.save}</Button
-      >
+      <Button variant="primary" type="submit" disabled={saving || !validProfile(name, initials)}>
+        {t.save}
+      </Button>
     </SettingRow>
   </SettingRows>
 
@@ -92,9 +92,9 @@
           oncancel={() => (profileDelete.asking = false)}
         />
       {:else}
-        <Button disabled={isDefault || !lib.stats} onclick={() => (profileDelete.asking = true)}
-          >{t.deleteProfile}</Button
-        >
+        <Button disabled={isDefault || !lib.stats} onclick={() => (profileDelete.asking = true)}>
+          {t.deleteProfile}
+        </Button>
       {/if}
     </SettingRow>
   </SettingRows>
