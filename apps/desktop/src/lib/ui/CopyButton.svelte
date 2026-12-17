@@ -39,9 +39,9 @@
     success={copied}
     onclick={copy}
   />
-  <span class="announce" role="status"
-    >{result === 'copied' ? copiedLabel : result === 'failed' ? failedLabel : ''}</span
-  >
+  <span class="announce" role="status">
+    {result === 'copied' ? copiedLabel : result === 'failed' ? failedLabel : ''}
+  </span>
 </span>
 
 <style>

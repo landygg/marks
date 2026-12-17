@@ -40,9 +40,9 @@
 {/snippet}
 
 {#if onclick}
-  <button type="button" class={['item', { strong, capped }]} {title} {onclick}
-    >{@render body()}</button
-  >
+  <button type="button" class={['item', { strong, capped }]} {title} {onclick}>
+    {@render body()}
+  </button>
 {:else}
   <span class={['item', { strong, capped }]} {title}>{@render body()}</span>
 {/if}

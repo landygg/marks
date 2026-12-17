@@ -473,7 +473,7 @@ mod tests {
             .all(|f| f.is_some())
         );
         assert!(m.word_count.is_some());
-        assert_eq!(m.extractor.as_deref(), Some("defuddle@0.19.6"));
+        assert_eq!(m.extractor.as_deref(), Some("defuddle@0.19.13"));
         assert_eq!(page.meta.clone().sanitized(), page.meta);
     }
 

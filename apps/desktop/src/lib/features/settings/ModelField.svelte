@@ -53,9 +53,9 @@
     {/if}
   {/snippet}
   {#if rec && value.trim() !== rec.model}
-    <Button title={t.useRecommendedTitle(rec.model)} onclick={() => (value = rec.model)}
-      >{t.useRecommended}</Button
-    >
+    <Button title={t.useRecommendedTitle(rec.model)} onclick={() => (value = rec.model)}>
+      {t.useRecommended}
+    </Button>
   {/if}
   <!-- Model names are case-sensitive: no autocorrect or capitals from the system. -->
   <TextField

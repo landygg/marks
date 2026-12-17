@@ -45,8 +45,9 @@
     <!-- Keyed by role: a status changes its text in place and an error arrives as a new alert,
          which is how a screen reader announces each of them. -->
     {#key helpRole}
-      {#if help}<small id={helpId} class={{ 'error-text': helpError }} role={helpRole}>{help}</small
-        >{/if}
+      {#if help}<small id={helpId} class={{ 'error-text': helpError }} role={helpRole}>
+          {help}
+        </small>{/if}
     {/key}
     {@render note?.()}
   </div>

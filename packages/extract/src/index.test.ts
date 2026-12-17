@@ -96,7 +96,7 @@ describe('toExtracted', () => {
 
   it('extractor_names_the_pinned_defuddle', () => {
     const pkg = JSON.parse(readFileSync(resolve('node_modules/defuddle/package.json'), 'utf8'));
-    expect(EXTRACTOR).toBe('defuddle@0.19.6');
+    expect(EXTRACTOR).toBe('defuddle@0.19.13');
     expect(EXTRACTOR).toBe(`defuddle@${pkg.version}`);
   });
 });

@@ -11,9 +11,9 @@
   <SidebarItem icon="chevronLeft" onclick={closeSettings}>{t.backToLibrary}</SidebarItem>
   {#each SETTINGS_GROUPS as group (group.scope)}
     <div class="heading">
-      <span class="section-label"
-        >{group.scope === 'app' ? t.settingsApp : t.settingsProfile(profileName)}</span
-      >
+      <span class="section-label">
+        {group.scope === 'app' ? t.settingsApp : t.settingsProfile(profileName)}
+      </span>
     </div>
     {#each group.sections as section (section)}
       <SidebarItem

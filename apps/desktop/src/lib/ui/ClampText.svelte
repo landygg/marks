@@ -37,8 +37,10 @@
       variant="link"
       aria-expanded={expanded}
       aria-controls={id}
-      onclick={() => (expanded = !expanded)}>{expanded ? lessLabel : moreLabel}</Button
+      onclick={() => (expanded = !expanded)}
     >
+      {expanded ? lessLabel : moreLabel}
+    </Button>
   {/if}
 </div>
 

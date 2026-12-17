@@ -228,8 +228,9 @@
 
 {#snippet marked(text: string)}
   <!-- eslint-disable-next-line svelte/require-each-key -- pieces of one string have no identity of their own: a key would only be the index. -->
-  {#each highlight(text, query) as piece}{#if piece.match}<mark>{piece.text}</mark
-      >{:else}{piece.text}{/if}{/each}
+  {#each highlight(text, query) as piece}{#if piece.match}<mark>
+        {piece.text}
+      </mark>{:else}{piece.text}{/if}{/each}
 {/snippet}
 
 <dialog
@@ -330,9 +331,9 @@
         {palette.mode === 'commands' ? t.paletteRun : t.paletteOpen}
       </PaletteTab>
       <!-- Closing the dialog is what esc does; its `close` event resets the palette. -->
-      <PaletteTab shortcut={t.paletteCloseKey} onclick={() => dialog.close()}
-        >{t.paletteClose}</PaletteTab
-      >
+      <PaletteTab shortcut={t.paletteCloseKey} onclick={() => dialog.close()}>
+        {t.paletteClose}
+      </PaletteTab>
     </div>
   </footer>
 </dialog>

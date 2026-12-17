@@ -198,13 +198,13 @@
             {/if}
             <p class="status">
               <StatusDot status={busy ? 'extracting' : bookmark.status} />
-              <span
-                >{busy
+              <span>
+                {busy
                   ? t.extracting
                   : t.status[
                       bookmark.status
-                    ]}{#if bookmark.category}{t.separator}{bookmark.category}{/if}{#if !busy && isAiExtracted(bookmark)}{t.separator}{t.extractedWithAi}{/if}</span
-              >
+                    ]}{#if bookmark.category}{t.separator}{bookmark.category}{/if}{#if !busy && isAiExtracted(bookmark)}{t.separator}{t.extractedWithAi}{/if}
+              </span>
             </p>
             {#if !busy && bookmark.status === 'failed' && bookmark.error}
               <!-- On its own line under the status, so a long message wraps instead of running off. -->

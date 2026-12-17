@@ -10,7 +10,8 @@
   const keys = $derived(shortcutKeys(shortcut));
 </script>
 
-<kbd
-  >{#each keys as key, i (key)}{#if i > 0}<span aria-hidden="true">{SEPARATOR}</span
-      >{/if}{key}{/each}</kbd
->
+<kbd>
+  {#each keys as key, i (key)}{#if i > 0}<span aria-hidden="true">
+        {SEPARATOR}
+      </span>{/if}{key}{/each}
+</kbd>

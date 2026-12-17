@@ -21,9 +21,9 @@
 <!-- The whole URL in the tooltip and for screen readers; the two halves are only what is drawn. -->
 <a href={url} title={url} onclick={open}>
   <span class="whole">{url}</span>
-  <span class="head" aria-hidden="true">{parts.head}</span><span class="tail" aria-hidden="true"
-    >{parts.tail}</span
-  >
+  <span class="head" aria-hidden="true">{parts.head}</span><span class="tail" aria-hidden="true">
+    {parts.tail}
+  </span>
 </a>
 
 <style>

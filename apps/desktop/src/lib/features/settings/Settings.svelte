@@ -28,8 +28,9 @@
 </script>
 
 <Topbar lights={layout.collapsed}>
-  {#snippet title()}{t.settings}{t.separator}<b>{t.settingsSections[lib.settingsSection]}</b
-    >{/snippet}
+  {#snippet title()}{t.settings}{t.separator}<b>
+      {t.settingsSections[lib.settingsSection]}
+    </b>{/snippet}
   {#snippet end()}<SidebarToggle />{/snippet}
 </Topbar>
 
