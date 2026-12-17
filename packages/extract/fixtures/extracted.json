@@ -10,6 +10,6 @@
     "image": "https://cdn.example.com/i.png",
     "favicon": "https://example.com/favicon.ico",
     "word_count": 49,
-    "extractor": "defuddle@0.19.6"
+    "extractor": "defuddle@0.19.13"
   }
 }
